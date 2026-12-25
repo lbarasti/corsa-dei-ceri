@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Corsa dei Ceri</title>
+<meta name="description" content="A 3D game prototype of the Corsa dei Ceri in Gubbio at true scale. Pick any year from 1160 to 2026 and watch the town, the crowd and the Ceri change, from wax candles to today's race. Follow a Cero, see the twenty people of its muta, set the pace, and place the bearer changes on a plan of the route. Drawn in ink and coloured pencil, in the spirit of Little City.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Grenze+Gotisch:wght@600&display=swap">
+<style>
+:root{color-scheme:light;--ink:#3a2f2a;--paper:#fbf6ea;--red:#c23a28;--soft:#e9dfcb}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:#f2ede3;color:var(--ink);font:16px/1.3 "Alegreya Sans",system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}canvas:active{cursor:grabbing}
+button,input{font:inherit;color:inherit}input[type=range]{accent-color:var(--red);width:100%;height:28px;margin:0}
+button{min-height:44px;padding:0 13px;background:var(--paper);border:1.5px solid var(--ink);border-radius:9px 11px 8px 12px;cursor:pointer;font-weight:500}
+button:hover{background:#fff}button:active{transform:translateY(1px)}button[aria-pressed=true],button.go,button.go:hover{background:var(--red);color:#fff}
+:focus-visible{outline:3px solid #2b5fb8;outline-offset:2px}
+.card{background:var(--paper);border:1.5px solid var(--ink);border-radius:12px 15px 11px 16px}
+h1,h2{font-family:"Grenze Gotisch",Georgia,serif;font-weight:600;line-height:1;margin:0}
+#top{position:fixed;left:14px;top:12px;width:312px;padding:8px 12px 10px}h1{font-size:34px}
+#year{display:flex;align-items:center;gap:4px;margin-top:6px}#year button{padding:0;width:46px;flex:none}#yr{flex:1;height:44px;text-align:center;font-weight:700;font-size:22px;background:#fff;border:1.5px solid var(--ink);border-radius:8px;appearance:textfield;-moz-appearance:textfield}#yr::-webkit-inner-spin-button{appearance:none}
+#note{font-size:15px}
+#where{position:fixed;right:14px;top:12px;width:236px;padding:8px 12px}#where b{display:block;font-size:18px;line-height:1.1;white-space:nowrap;letter-spacing:-.01em}#where span{font-variant-numeric:tabular-nums;font-size:15px}
+#say{position:fixed;left:50%;top:14px;transform:translateX(-50%);padding:8px 16px;font-size:18px;font-weight:500;width:max-content;max-width:min(420px,calc(100% - 620px));text-align:center;transition:opacity .4s;pointer-events:none;opacity:0}
+#side{position:fixed;right:14px;top:84px;width:236px;padding:10px 12px}
+#pick{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}#pick button{padding:4px 2px;font-size:15px;line-height:1.1}#pick button[aria-pressed=true]{background:var(--ink)}#pick i{display:block;width:26px;height:8px;border:1.5px solid var(--ink);border-radius:3px;margin:0 auto 4px}#pick [aria-pressed=true] i{border-color:#fff}
+#muta{display:block;width:100%;height:236px;margin:4px 0}#muta [data-k]{cursor:pointer}#who{font-size:15px;min-height:39px;line-height:1.25}#who b{display:block}
+label{display:grid;grid-template-columns:1fr auto;font-size:15px}label input{grid-column:1/-1}
+#bot{position:fixed;left:14px;right:14px;bottom:12px;display:grid;gap:8px}#prof{width:100%;height:78px;display:block;cursor:pointer}#bar{display:flex;gap:6px;flex-wrap:wrap}#bar .gap{flex:1}
+.over{position:fixed;inset:0;margin:auto;width:min(450px,calc(100% - 28px));height:fit-content;padding:18px 20px}.over h2{font-size:30px;margin-bottom:8px}#end table{width:100%;border-collapse:collapse;margin:10px 0 14px}#end td,#end th{padding:5px 4px;text-align:right;border-top:1px solid #cdbfa8;font-variant-numeric:tabular-nums}#end th{font-weight:500;border:0}#end td:first-child,#end th:first-child{text-align:left}
+#plan{position:fixed;inset:12px;padding:12px;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:8px}#plan header{display:flex;gap:6px;flex-wrap:wrap;align-items:center}#plan h2{font-size:28px;flex:1 1 170px}#map{width:100%;height:100%;background:#e4efc9;border:1.5px solid var(--ink);border-radius:8px;cursor:crosshair;touch-action:manipulation}#edit{display:flex;gap:6px;flex-wrap:wrap;align-items:center;min-height:44px}#sel{flex:1 1 240px}#plan small{font-size:14px}
+[hidden]{display:none!important}#load{position:fixed;inset:0;display:grid;place-content:center;background:#f2ede3;font-size:22px;text-align:center;padding:24px}#load.thin{inset:auto 0 45%;margin:auto;width:fit-content;padding:10px 20px;border:1.5px solid var(--ink);border-radius:12px}#team{display:none}
+@media(max-width:900px){#say{top:150px;max-width:calc(100% - 28px)}}
+@media(max-width:760px),(max-height:640px){#team{display:block}#side{display:none;top:auto;bottom:236px}#side.open{display:block}#top{width:226px;padding:6px 9px 8px}h1{font-size:26px}#year button[data-y="50"],#year button[data-y="-50"]{display:none}#where{width:auto;max-width:calc(100% - 262px);padding:7px 10px}#where b{font-size:16px;white-space:normal}#prof{height:58px}button{padding:0 10px}#bar .gap{display:none}#note{font-size:14px}#say{top:172px;font-size:16px}#muta{height:180px}#edit button{padding:0 8px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<canvas id="cv" aria-label="3D view of the race through Gubbio. Drag to look around, scroll or pinch to zoom."></canvas>
+<header id="top" class="card"><h1>Corsa dei Ceri</h1><div id="year"><button data-y="-50" aria-label="Back fifty years">−50</button><button data-y="-1" aria-label="Previous year">−1</button><input id="yr" type="number" min="1160" max="2026" value="2026" aria-label="Year"><button data-y="1" aria-label="Next year">+1</button><button data-y="50" aria-label="Forward fifty years">+50</button></div><input id="yrs" type="range" min="1160" max="2026" value="2026" aria-label="Year, 1160 to 2026"><div id="note"></div></header>
+<div id="where" class="card"><b id="stage"></b><span id="clock"></span></div>
+<div id="say" class="card" role="status"></div>
+<aside id="side" class="card"><div id="pick" role="group" aria-label="Cero to follow"></div><svg id="muta" viewBox="-2.3 -3.25 4.6 6.5" aria-label="The muta seen from above, running up the page. Red means tired. The dot in the middle shows which way the Cero leans."></svg><div id="who"></div>
+<label for="pace">Pace <output id="paceO"></output><input id="pace" type="range" min="80" max="120" value="100"></label></aside>
+<div id="bot"><svg id="prof" class="card" aria-label="Height profile of the route. Click to jump to a point."></svg>
+<div id="bar"><button id="play" class="go">Pause</button><button id="speed">Speed 1×</button><button id="again">Restart</button><button id="skip" hidden>End the rest</button><button id="planB">Plan and changes</button><button id="team" aria-expanded="false">Team</button><span class="gap"></span><button data-cam="front">Front</button><button data-cam="behind">Behind</button><button data-cam="valley">Valley</button></div></div>
+<section id="end" class="card over" hidden aria-live="polite"><h2 id="endT"></h2><div id="endP"></div><table><thead><tr><th>Cero</th><th>Home</th><th>Falls</th><th>Pendute</th><th>Worst lean</th></tr></thead><tbody id="endB"></tbody></table><button id="next" class="go">Next year</button> <button id="replay">Run it again</button></section>
+<section id="off" class="card over" hidden><h2 id="offT"></h2><p id="offP"></p><button id="offN" class="go">Next race</button> <button id="offL">Look around</button></section>
+<section id="plan" class="card" hidden aria-label="Plan of the route"><header><h2>Where the mute change</h2><button data-z="0">Whole route</button><button data-z="1">1° tratto</button><button data-z="2">2°</button><button data-z="3">3°</button><button data-z="4">4°</button><button id="planX" class="go">Done</button></header><svg id="map"></svg><div id="edit"><span id="sel"></span><button data-mv="-5" class="mv">Back 5 m</button><button data-mv="5" class="mv">On 5 m</button><button id="del" class="mv">Remove</button><button id="copy">Copy the list</button><button id="reset">Reset</button></div><small>Tap the route to add a change, tap a red dot to select it. Squares are the three rests. The route is traced from the Comune di Gubbio map, so expect positions to be out by some 20 m in places.</small></section>
+<div id="load">Drawing Gubbio…</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="years.js"></script><script src="sim.js"></script><script src="ink.js"></script><script src="town.js"></script><script src="world.js"></script><script src="main.js"></script>
+</body></html>

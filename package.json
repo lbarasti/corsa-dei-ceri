@@ -1,0 +1,11 @@
+{
+  "name": "corsa-dei-ceri",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "start": "npx --yes http-server . -c-1 -o",
+    "test": "node test/race.js",
+    "test:page": "node test/playthrough.js"
+  },
+  "devDependencies": { "playwright": "^1.48.0" }
+}
