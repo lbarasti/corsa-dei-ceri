@@ -1,0 +1,10 @@
+.git
+.gitignore
+.assetsignore
+.DS_Store
+node_modules
+test
+package.json
+package-lock.json
+README.md
+wrangler.jsonc
